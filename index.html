@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pura OS — Pure Speed. Zero Compromise.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080808;
+    --surface: #101010;
+    --border: #1e1e1e;
+    --text: #f0ede8;
+    --muted: #555;
+    --accent: #e8ff47;
+    --accent2: #ff4747;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+  }
+  .cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid rgba(232,255,71,0.4);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.15s ease, width 0.2s, height 0.2s;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  nav.scrolled {
+    border-color: var(--border);
+    background: rgba(8,8,8,0.9);
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--accent);
+  }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 50% at 70% 50%, rgba(232,255,71,0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(255,71,71,0.03) 0%, transparent 60%);
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 14vw, 200px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+
+  .hero-title span {
+    color: var(--accent);
+    display: block;
+  }
+
+  .hero-sub {
+    max-width: 560px;
+    font-size: 18px;
+    line-height: 1.7;
+    color: #888;
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-sub strong { color: var(--text); font-weight: 400; }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #080808;
+    border: none;
+    padding: 16px 36px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(232,255,71,0.3);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 16px 36px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+    display: inline-block;
+  }
+  .btn-ghost:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  /* TICKER */
+  .ticker-wrap {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    padding: 16px 0;
+    background: var(--surface);
+  }
+  .ticker {
+    display: flex;
+    gap: 80px;
+    white-space: nowrap;
+    animation: ticker 20s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 80px;
+  }
+  .ticker-item span { color: var(--accent); }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* STATS */
+  .stats {
+    padding: 120px 48px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--border);
+  }
+  .stat {
+    background: var(--bg);
+    padding: 64px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .stat:hover::before { transform: scaleX(1); }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .stat-desc {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.6;
+  }
+
+  /* MANIFESTO SECTION */
+  .manifesto {
+    padding: 140px 48px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-tag::after {
+    content: '';
+    height: 1px;
+    width: 60px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  .manifesto-text {
+    font-size: clamp(22px, 3vw, 32px);
+    line-height: 1.5;
+    font-weight: 300;
+    color: #666;
+  }
+  .manifesto-text strong {
+    color: var(--text);
+    font-weight: 400;
+  }
+  .manifesto-text .highlight {
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  /* PRINCIPLES */
+  .principles {
+    padding: 0 48px 140px;
+  }
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .principle {
+    background: var(--bg);
+    padding: 48px;
+    transition: background 0.2s;
+  }
+  .principle:hover { background: var(--surface); }
+  .principle-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .principle-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .principle-desc {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.7;
+  }
+
+  /* WAITLIST */
+  .waitlist {
+    padding: 140px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .waitlist::before {
+    content: 'PURA';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(200px, 30vw, 500px);
+    color: rgba(232,255,71,0.02);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: 20px;
+  }
+  .waitlist-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 100px);
+    line-height: 0.95;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .waitlist-sub {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 48px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    position: relative;
+  }
+  .waitlist-form {
+    display: flex;
+    gap: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .waitlist-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-right: none;
+    color: var(--text);
+    padding: 16px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .waitlist-input::placeholder { color: var(--muted); }
+  .waitlist-input:focus { border-color: var(--accent); }
+  .waitlist-btn {
+    background: var(--accent);
+    color: #080808;
+    border: 1px solid var(--accent);
+    padding: 16px 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .waitlist-btn:hover { opacity: 0.85; }
+  .waitlist-note {
+    margin-top: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #333;
+    position: relative;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: var(--accent);
+  }
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #333;
+  }
+  .footer-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .footer-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #333;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--muted); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Success state */
+  .success-msg {
+    display: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    .stats { padding: 80px 0; }
+    .stat { padding: 40px 24px; }
+    .manifesto { padding: 80px 24px; }
+    .principles { padding: 0 24px 80px; }
+    .waitlist { padding: 80px 24px; }
+    .waitlist-form { flex-direction: column; }
+    .waitlist-input { border-right: 1px solid var(--border); border-bottom: none; }
+    footer { padding: 32px 24px; flex-direction: column; gap: 24px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="nav">
+  <div class="logo">PURA</div>
+  <ul class="nav-links">
+    <li><a href="#manifesto">Manifesto</a></li>
+    <li><a href="#principles">Principles</a></li>
+    <li><a href="#waitlist">Join Waitlist</a></li>
+    <li><a href="https://github.com/pura-os">GitHub</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <p class="hero-eyebrow">Introducing Pura OS — Early 2026</p>
+  <h1 class="hero-title">
+    Pure<br>
+    <span>Speed.</span>
+    Zero<br>Compromise.
+  </h1>
+  <p class="hero-sub">
+    Your computer has been <strong>working against you</strong> for years. 
+    Bloated. Surveilled. Slow. <strong>Pura is built on one idea:</strong> 
+    your machine should serve you, and nothing else.
+  </p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Join the Waitlist</button>
+    <a href="#manifesto" class="btn-ghost">Read the Manifesto</a>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    <div class="ticker-item">ZERO TELEMETRY <span>✦</span> BOOTS IN SECONDS <span>✦</span> OPEN SOURCE <span>✦</span> NO BLOATWARE <span>✦</span> YOUR DATA STAYS YOURS <span>✦</span> PURE SPEED <span>✦</span> ZERO COMPROMISE <span>✦</span></div>
+    <div class="ticker-item">ZERO TELEMETRY <span>✦</span> BOOTS IN SECONDS <span>✦</span> OPEN SOURCE <span>✦</span> NO BLOATWARE <span>✦</span> YOUR DATA STAYS YOURS <span>✦</span> PURE SPEED <span>✦</span> ZERO COMPROMISE <span>✦</span></div>
+  </div>
+</div>
+
+<section class="stats">
+  <div class="stat reveal">
+    <div class="stat-num">&lt;8s</div>
+    <div class="stat-label">Target Boot Time</div>
+    <div class="stat-desc">Windows averages 30-45 seconds. We're targeting under 8. Every second matters.</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">512MB</div>
+    <div class="stat-label">Idle RAM Target</div>
+    <div class="stat-desc">Windows idles at ~2.8GB just sitting there. Pura targets under 512MB so your apps get the resources they deserve.</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">0</div>
+    <div class="stat-label">Telemetry Calls</div>
+    <div class="stat-desc">Not "minimal" tracking. Not "anonymous" analytics. Zero. None. Nothing leaves your machine without your permission.</div>
+  </div>
+  <div class="stat reveal">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Open Source</div>
+    <div class="stat-desc">Every line of code is public. Audit it. Fork it. Improve it. Trust it because you can verify it.</div>
+  </div>
+</section>
+
+<section class="manifesto" id="manifesto">
+  <div class="section-tag">The Manifesto</div>
+  <p class="manifesto-text reveal">
+    Somewhere along the way, <strong>the operating system stopped working for you</strong> and started working against you. Your computer boots up and before you open a single app, it's already <span class="highlight">phoning home.</span> Already logging what you do. Already pushing updates you didn't approve.
+    <br><br>
+    <strong>You paid for the hardware. You own the machine.</strong> But the software? That belongs to someone else's agenda.
+    <br><br>
+    Pura is built because <span class="highlight">we got tired of asking permission to use our own computers.</span>
+  </p>
+</section>
+
+<section class="principles" id="principles">
+  <div class="principles-grid">
+    <div class="principle reveal">
+      <div class="principle-num">01 / SPEED</div>
+      <div class="principle-title">Fast Over Everything</div>
+      <div class="principle-desc">Every feature must justify its performance cost. When in doubt, we cut it. Speed is not a feature — it's the foundation everything else is built on.</div>
+    </div>
+    <div class="principle reveal">
+      <div class="principle-num">02 / PRIVACY</div>
+      <div class="principle-title">Your Data. Full Stop.</div>
+      <div class="principle-desc">No telemetry. No analytics. No usage reporting. What happens on your machine stays on your machine, because that's how it was always supposed to work.</div>
+    </div>
+    <div class="principle reveal">
+      <div class="principle-num">03 / SIMPLICITY</div>
+      <div class="principle-title">Familiar By Design</div>
+      <div class="principle-desc">Pura should feel immediately familiar to anyone who has used a computer before. We're not reinventing the wheel. We're making it spin faster.</div>
+    </div>
+    <div class="principle reveal">
+      <div class="principle-num">04 / OPENNESS</div>
+      <div class="principle-title">Nothing To Hide</div>
+      <div class="principle-desc">Open source, forever. Read the code. Audit it. Fork it. Contribute. We will never make a decision that benefits us at your expense.</div>
+    </div>
+  </div>
+</section>
+
+<section class="waitlist" id="waitlist">
+  <h2 class="waitlist-title reveal">Be First.<br>Build With Us.</h2>
+  <p class="waitlist-sub reveal">Early access • Contributor updates • Zero spam</p>
+  <div class="waitlist-form reveal">
+    <input type="email" class="waitlist-input" id="emailInput" placeholder="your@email.com">
+    <button class="waitlist-btn" onclick="handleSignup()">Join →</button>
+  </div>
+  <p class="waitlist-note reveal">No spam. Ever. We'll only reach out when there's something real to show you.</p>
+  <p class="success-msg" id="successMsg">✦ You're on the list. We'll be in touch.</p>
+</section>
+
+<footer>
+  <div class="footer-logo">PURA</div>
+  <ul class="footer-links">
+    <li><a href="#">Manifesto</a></li>
+    <li><a href="#">GitHub</a></li>
+    <li><a href="#">Twitter</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 Pura OS — Open Source, MIT License</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+  });
+  
+  function animateRing() {
+    rx += (mx - rx - 16) * 0.12;
+    ry += (my - ry - 16) * 0.12;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('button, a, input').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform += ' scale(2)';
+      ring.style.width = '48px';
+      ring.style.height = '48px';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.width = '32px';
+      ring.style.height = '32px';
+    });
+  });
+
+  // Scroll nav
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Reveal on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Waitlist
+  function handleSignup() {
+    const email = document.getElementById('emailInput').value;
+    if (!email || !email.includes('@')) {
+      document.getElementById('emailInput').style.borderColor = 'var(--accent2)';
+      return;
+    }
+    document.querySelector('.waitlist-form').style.display = 'none';
+    document.querySelector('.waitlist-note').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+  }
+</script>
+</body>
+</html>
